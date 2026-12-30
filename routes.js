@@ -61,7 +61,7 @@ r.get('/employees', async (req, res) => {
 r.post('/employees', allow('admin'), async (req, res) => res.status(201).json(await createAccount(req.body)));
 r.put('/employees/:id', allow('admin'), async (req, res) => {
   const { user, email, password, role, ...data } = req.body; // login fields are not edited here
-  const doc = await Employee.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true });
+  const doc = await Employee.findByIdAndUpdate(req.params.id, data, { returnDocument: 'after', runValidators: true });
   res.json(doc || fail(404, 'Employee not found'));
 });
 r.delete('/employees/:id', allow('admin'), async (req, res) => {
@@ -78,7 +78,7 @@ r.get('/departments', async (req, res) => {
 });
 r.post('/departments', allow('admin'), async (req, res) => res.status(201).json(await Department.create(req.body)));
 r.put('/departments/:id', allow('admin'), async (req, res) =>
-  res.json(await Department.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }) || fail(404, 'Not found')));
+  res.json(await Department.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true }) || fail(404, 'Not found')));
 r.delete('/departments/:id', allow('admin'), async (req, res) => {
   if (await Employee.exists({ department: req.params.id })) fail(400, 'Move its employees first');
   await Department.findByIdAndDelete(req.params.id);

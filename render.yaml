@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: talenthub-api
+    runtime: node
+    plan: free
+    rootDir: project1/backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

@@ -1,11 +1,11 @@
-# HRMS (MERN)
+# TalentHub HRMS
 ## Run
-Needs Node 18+ and MongoDB (local or Atlas).
+Needs Node 20.19+ and MongoDB (local or Atlas).
 
-    cd server && npm install && cp .env.example .env   # set MONGO_URI and JWT_SECRET
+    cd backend && npm install && cp .env.example .env   # set MONGO_URI and JWT_SECRET
     npm run seed      # WARNING: drops the database in MONGO_URI
     npm start
-    cd ../client && npm install && cp .env.example .env && npm run dev
+    cd ../frontend && npm install && cp .env.example .env && npm run dev
 
 Open http://localhost:5173. Logins: admin@hrms.com, manager@hrms.com, employee@hrms.com, password `Demo@123`.
 
@@ -31,11 +31,11 @@ erDiagram
   EMPLOYEE ||--o{ LEAVE : applies
   EMPLOYEE ||--o{ PAYROLL : receives
 ```
-Fields and validation: `server/src/models.js`.
+Fields and validation: `backend/src/models.js`.
 
 ## Deploy
-Database: MongoDB Atlas. Backend (e.g. Render): root `server`, build `npm install`, start `npm start`, set MONGO_URI and JWT_SECRET.
-Frontend (e.g. Vercel): root `client`, build `npm run build`, output `dist`, set VITE_API_URL to `<backend>/api`, rewrite all paths to /index.html.
+Database: MongoDB Atlas. Backend (e.g. Render): root `project1/backend`, build `npm install`, start `npm start`, set MONGO_URI and JWT_SECRET.
+Frontend (e.g. Vercel): root `project1/frontend`, build `npm run build`, output `dist`, set VITE_API_URL to `<backend>/api`, rewrite all paths to /index.html.
 
 ## Not yet built
 Charts, PDF salary slips, Excel export, notifications (and their collection), document upload, Socket.IO, forgot password,
