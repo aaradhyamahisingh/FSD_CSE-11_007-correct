@@ -1,11 +1,10 @@
-const cats = ['Food', 'Travel', 'Rent', 'Study', 'Salary', 'Other'];
-const all = { create: 'any', update: 'any', remove: 'any' };
-export default { name: 'PaisaTrail', color: '#32408f', tagline: 'See where your money goes before the month ends.', chartTitle: "This month's spending",
+export default { name: 'FixDesk', color: '#8a3b12', tagline: 'Raise a campus complaint and follow it until it is fixed.', chartTitle: 'Tickets by priority',
   pages: [
-    { key: 'transactions', title: 'Transactions', addLabel: 'Add transaction', ...all, filter: ['Income', 'Expense'],
-      columns: [{ key: 'title', label: 'Title' }, { key: 'type', label: 'Type' }, { key: 'category', label: 'Category' }, { key: 'amount', label: 'Amount (₹)' }, { key: 'date', label: 'Date', type: 'date' }],
-      fields: [{ key: 'title', label: 'Title' }, { key: 'type', label: 'Type', options: ['Income', 'Expense'] }, { key: 'category', label: 'Category', options: cats }, { key: 'amount', label: 'Amount (₹)', type: 'number', min: 1 }, { key: 'date', label: 'Date', type: 'date' }] },
-    { key: 'budgets', title: 'Monthly budgets', addLabel: 'Add budget', ...all,
-      columns: [{ key: 'category', label: 'Category' }, { key: 'limit', label: 'Limit (₹)' }, { key: 'spent', label: 'Spent (₹)' }, { key: 'left', label: 'Left (₹)' }],
-      fields: [{ key: 'category', label: 'Category', options: cats }, { key: 'limit', label: 'Monthly limit (₹)', type: 'number', min: 1 }] }
+    { key: 'tickets', title: 'Tickets', addLabel: 'Raise ticket', create: 'any', update: 'admin', remove: 'admin', filter: ['Open', 'In progress', 'Resolved'],
+      columns: [{ key: 'title', label: 'Title' }, { key: 'category', label: 'Category' }, { key: 'priority', label: 'Priority' }, { key: 'description', label: 'Details' }, { key: 'status', label: 'Status' }, { key: 'assignee', label: 'Assigned to' }],
+      fields: [{ key: 'title', label: 'Title' }, { key: 'category', label: 'Category' }, { key: 'priority', label: 'Priority', options: ['Low', 'Medium', 'High'] }, { key: 'description', label: 'Details', type: 'textarea' },
+        { key: 'status', label: 'Status', options: ['Open', 'In progress', 'Resolved'], default: 'Open', adminOnly: true }, { key: 'assignee', label: 'Assigned to', optional: true, adminOnly: true }] },
+    { key: 'replies', title: 'Replies', addLabel: 'Add reply', create: 'any', remove: 'admin',
+      columns: [{ key: 'ticket.title', label: 'Ticket' }, { key: 'owner.name', label: 'From' }, { key: 'message', label: 'Message' }],
+      fields: [{ key: 'ticket', label: 'Ticket', ref: 'tickets' }, { key: 'message', label: 'Message', type: 'textarea' }] }
   ] };
