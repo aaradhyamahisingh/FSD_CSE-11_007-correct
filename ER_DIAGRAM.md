@@ -1,6 +1,7 @@
 # ER diagram
 ```mermaid
 erDiagram
-  User ||--o{ Transaction : owns
-  User ||--o{ Budget : owns
+  User ||--o{ Ticket : owns
+  User ||--o{ Reply : owns
+  Ticket ||--o{ Reply : has
 ```
