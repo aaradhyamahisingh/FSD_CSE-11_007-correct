@@ -1,18 +1,21 @@
-import mongoose from 'mongoose';
-import { resources } from '../project.js';
-const { Schema, model } = mongoose;
+import { Router } from 'express';
+import * as auth from '../controllers/auth.js';
+import { crud } from '../controllers/crud.js';
+import { requireLogin } from '../middleware/index.js';
+import { models } from '../models/index.js';
+import { resources, stats } from '../project.js';
 
-export const User = model('User', new Schema({
-  name: { type: String, required: true, trim: true },
-  email: { type: String, required: true, unique: true, lowercase: true, trim: true, match: [/^\S+@\S+\.\S+$/, 'Invalid email'] },
-  password: { type: String, required: true },
-  role: { type: String, enum: ['admin', 'user'], default: 'user' }
-}, { timestamps: true }));
-
-// One Mongoose model for every resource described in project.js
-export const models = {};
+const router = Router();
+router.post('/auth/register', auth.register);
+router.post('/auth/login', auth.login);
+router.post('/auth/logout', auth.logout);
+router.get('/auth/me', auth.me);
+router.use(requireLogin);
+router.get('/stats', async (req, res) => res.json(await stats(req.session.user, models)));
 for (const [name, r] of Object.entries(resources)) {
-  const schema = new Schema({ ...r.schema, owner: { type: Schema.Types.ObjectId, ref: 'User' } }, { timestamps: true });
-  for (const [fields, options] of r.indexes || []) schema.index(fields, options);
-  models[name] = model(r.model, schema);
+  const c = crud(name, r);
+  router.route(`/${name}`).get(c.list).post(c.create);
+  router.route(`/${name}/:id`).put(c.update).delete(c.remove);
+  router.post(`/${name}/:id/action`, c.action);
 }
+export default router;
