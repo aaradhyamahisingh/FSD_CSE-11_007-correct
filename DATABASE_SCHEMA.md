@@ -4,8 +4,8 @@ Every record also has `owner` (ref User), createdAt, updatedAt. Sessions are kep
 ## User
 name, email (unique), password (bcrypt hash), role
 
-## Transaction
-title, type, category, amount, date
+## Ticket
+title, category, priority, description, status, assignee
 
-## Budget
-category, limit
+## Reply
+ticket, message
