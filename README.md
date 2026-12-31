@@ -1,4 +1,4 @@
-# Expense Tracker (MERN)
+# Event Registration (MERN)
 React + Vite, Express, MongoDB, session login (no JWT).
 
 ## Run

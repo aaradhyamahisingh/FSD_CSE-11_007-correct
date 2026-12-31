@@ -1,0 +1,26 @@
+:root{--brand:#1f5f5b;--ink:#172026;--line:#dfe5e8}
+body{background:#f3f6f7;color:var(--ink);font-family:'Trebuchet MS',sans-serif}
+h1{font-size:1.5rem;font-weight:700}h2{font-size:1.4rem;margin:0 0 1rem}h3{font-size:1.05rem}
+.center{min-height:100vh;display:grid;place-items:center}
+.btn-brand,.btn-brand:hover,.btn-brand:active{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn-brand:hover{filter:brightness(1.12)}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--brand);color:#fff;padding:1.5rem 1rem;display:flex;flex-direction:column;gap:1.5rem}
+aside nav{display:flex;flex-direction:column;gap:4px}
+aside a{color:#fff;text-decoration:none;padding:.55rem .75rem;border-radius:6px}
+aside a.active,aside a:hover{background:#ffffff2b}
+.who{margin-top:auto;font-size:.9rem}
+main{padding:2rem;min-width:0}
+.head{display:flex;gap:.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}.head h2{margin:0}
+.head .form-control{max-width:320px}.head .form-select{width:auto}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1.25rem;margin-bottom:1rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:1rem;background:#fff;border:1px solid var(--line);border-radius:10px}
+.stats div{padding:1.25rem;border-left:4px solid var(--brand);display:flex;flex-direction:column}.stats strong{font-size:1.8rem}
+.landing{min-height:100vh;display:grid;grid-template-columns:1.2fr 1fr}
+.landing section{background:var(--brand);color:#fff;padding:8vw;display:flex;flex-direction:column;justify-content:center}
+.landing section h1{font-size:2.6rem}.landing section p{font-size:1.15rem;max-width:32ch}
+.landing form{align-self:center;width:min(360px,90%);margin:2rem auto}
+.backdrop{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:1rem;z-index:5}
+.dialog{background:#fff;border-radius:10px;padding:1.25rem;width:min(460px,100%);max-height:90vh;overflow:auto}
+.toastbox{position:fixed;right:1rem;top:1rem;z-index:9}
+@media(max-width:760px){.shell,.landing{grid-template-columns:1fr}.shell{grid-template-rows:auto 1fr}aside{gap:.75rem}aside nav{flex-direction:row;flex-wrap:wrap}main{padding:1rem}}
