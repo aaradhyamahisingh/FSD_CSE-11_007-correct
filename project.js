@@ -1,39 +1,33 @@
-const cats = ['Food', 'Travel', 'Rent', 'Study', 'Salary', 'Other'];
-const money = { type: Number, required: true, min: [0.01, 'Amount must be above zero'] };
-const thisMonth = () => new Date(new Date().toISOString().slice(0, 7) + '-01');
-const spentBy = async (m, owner) => {
-  const rows = await m.transactions.find({ owner, type: 'Expense', date: { $gte: thisMonth() } });
-  return rows.reduce((o, t) => ({ ...o, [t.category]: (o[t.category] || 0) + t.amount }), {});
-};
+import { fail } from './middleware/index.js';
+const states = ['Open', 'In progress', 'Resolved'];
+const myTickets = async (req, m) => (await m.tickets.find({ owner: req.session.user.id }, '_id')).map(t => t._id);
 export const resources = {
-  transactions: {
-    model: 'Transaction', scope: 'own', create: 'any', update: 'any', remove: 'any', filter: 'type',
-    input: ['title', 'type', 'category', 'amount', 'date'], search: ['title', 'category'],
-    schema: { title: { type: String, required: true }, type: { type: String, enum: ['Income', 'Expense'], required: true },
-      category: { type: String, enum: cats, required: true }, amount: money, date: { type: Date, required: true } }
+  tickets: {
+    model: 'Ticket', scope: 'ownUnlessAdmin', create: 'any', update: 'admin', remove: 'admin', filter: 'status',
+    input: ['title', 'category', 'priority', 'description'], adminInput: ['status', 'assignee'], search: ['title', 'category', 'assignee'],
+    schema: { title: { type: String, required: true }, category: { type: String, required: true }, priority: { type: String, enum: ['Low', 'Medium', 'High'], required: true },
+      description: { type: String, required: true }, status: { type: String, enum: states, default: 'Open' }, assignee: String },
+    beforeRemove: (doc, m) => m.replies.deleteMany({ ticket: doc._id })
   },
-  budgets: {
-    model: 'Budget', scope: 'own', create: 'any', update: 'any', remove: 'any',
-    input: ['category', 'limit'], search: ['category'],
-    schema: { category: { type: String, enum: cats, required: true }, limit: money },
-    indexes: [[{ owner: 1, category: 1 }, { unique: true }]],
-    present: async (docs, req, m) => {
-      const spent = await spentBy(m, req.session.user.id);
-      return docs.map(d => ({ ...d.toObject(), spent: spent[d.category] || 0, left: d.limit - (spent[d.category] || 0) }));
+  replies: {
+    model: 'Reply', create: 'any', update: 'none', remove: 'admin', populate: ['ticket', { path: 'owner', select: 'name' }],
+    scope: async (req, m, admin) => admin ? {} : { ticket: { $in: await myTickets(req, m) } },
+    input: ['ticket', 'message'], search: ['message'],
+    schema: { ticket: { type: 'ObjectId', ref: 'Ticket', required: true }, message: { type: String, required: true } },
+    beforeCreate: async (d, req, m) => {
+      const own = req.session.user.role === 'admin' ? {} : { owner: req.session.user.id };
+      if (!await m.tickets.exists({ _id: d.ticket, ...own })) throw fail(403, 'You cannot reply to this ticket');
     }
   }
 };
 export async function stats(user, m) {
-  const all = await m.transactions.find({ owner: user.id });
-  const sum = type => all.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
-  const income = sum('Income'), expense = sum('Expense');
-  return { cards: [['Total income (₹)', income], ['Total expense (₹)', expense], ['Balance (₹)', income - expense], ['Transactions', all.length]],
-    chart: Object.entries(await spentBy(m, user.id)).map(([name, value]) => ({ name, value })) };
+  const list = await m.tickets.find(user.role === 'admin' ? {} : { owner: user.id });
+  const count = s => list.filter(t => t.status === s).length;
+  return { cards: [['Total tickets', list.length], ...states.map(s => [s, count(s)])],
+    chart: list.length ? ['Low', 'Medium', 'High'].map(name => ({ name, value: list.filter(t => t.priority === name).length })) : [] };
 }
 export async function seed(m, admin, user) {
-  for (const owner of [admin._id, user._id]) {
-    await m.transactions.create([['Stipend', 'Income', 'Salary', 12000], ['Hostel rent', 'Expense', 'Rent', 4500], ['Canteen', 'Expense', 'Food', 1200], ['Bus pass', 'Expense', 'Travel', 600], ['Books', 'Expense', 'Study', 900]]
-      .map(([title, type, category, amount]) => ({ title, type, category, amount, date: new Date(), owner })));
-    await m.budgets.create([{ category: 'Food', limit: 3000, owner }, { category: 'Travel', limit: 500, owner }]);
-  }
+  const [t] = await m.tickets.create([['Wi-Fi not working', 'Hostel', 'High', 'Open'], ['Projector fault', 'Classroom', 'Medium', 'In progress'], ['ID card reprint', 'Office', 'Low', 'Resolved']]
+    .map(([title, category, priority, status]) => ({ title, category, priority, status, description: title + ' since Monday.', owner: user._id })));
+  await m.replies.create({ ticket: t._id, message: 'A technician will visit today.', owner: admin._id });
 }
