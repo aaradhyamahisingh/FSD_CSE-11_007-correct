@@ -4,8 +4,8 @@ Every record also has `owner` (ref User), createdAt, updatedAt. Sessions are kep
 ## User
 name, email (unique), password (bcrypt hash), role
 
-## Book
-title, author, category, copies, available
+## Transaction
+title, type, category, amount, date
 
-## Loan
-book, borrowerEmail, dueDate, returnedAt, status, fine
+## Budget
+category, limit

@@ -1,9 +1,11 @@
-export default { name: 'ShelfKeeper', color: '#1f5f5b', tagline: 'Track every book, who has it, and when it is due.', chartTitle: 'Copies by category',
+const cats = ['Food', 'Travel', 'Rent', 'Study', 'Salary', 'Other'];
+const all = { create: 'any', update: 'any', remove: 'any' };
+export default { name: 'PaisaTrail', color: '#32408f', tagline: 'See where your money goes before the month ends.', chartTitle: "This month's spending",
   pages: [
-    { key: 'books', title: 'Books', addLabel: 'Add book', create: 'admin', update: 'admin', remove: 'admin',
-      columns: [{ key: 'title', label: 'Title' }, { key: 'author', label: 'Author' }, { key: 'category', label: 'Category' }, { key: 'available', label: 'Available' }, { key: 'copies', label: 'Copies' }],
-      fields: [{ key: 'title', label: 'Title' }, { key: 'author', label: 'Author' }, { key: 'category', label: 'Category' }, { key: 'copies', label: 'Copies', type: 'number' }] },
-    { key: 'loans', title: 'Issued books', addLabel: 'Issue book', create: 'admin', filter: ['Issued', 'Returned'], action: { who: 'admin', label: 'Return', doneWhen: 'Returned' },
-      columns: [{ key: 'book.title', label: 'Book' }, { key: 'borrowerEmail', label: 'Borrower' }, { key: 'dueDate', label: 'Due', type: 'date' }, { key: 'status', label: 'Status' }, { key: 'fine', label: 'Fine (₹)' }],
-      fields: [{ key: 'book', label: 'Book', ref: 'books' }, { key: 'borrowerEmail', label: 'Borrower email', type: 'email' }, { key: 'dueDate', label: 'Due date', type: 'date' }] }
+    { key: 'transactions', title: 'Transactions', addLabel: 'Add transaction', ...all, filter: ['Income', 'Expense'],
+      columns: [{ key: 'title', label: 'Title' }, { key: 'type', label: 'Type' }, { key: 'category', label: 'Category' }, { key: 'amount', label: 'Amount (₹)' }, { key: 'date', label: 'Date', type: 'date' }],
+      fields: [{ key: 'title', label: 'Title' }, { key: 'type', label: 'Type', options: ['Income', 'Expense'] }, { key: 'category', label: 'Category', options: cats }, { key: 'amount', label: 'Amount (₹)', type: 'number', min: 1 }, { key: 'date', label: 'Date', type: 'date' }] },
+    { key: 'budgets', title: 'Monthly budgets', addLabel: 'Add budget', ...all,
+      columns: [{ key: 'category', label: 'Category' }, { key: 'limit', label: 'Limit (₹)' }, { key: 'spent', label: 'Spent (₹)' }, { key: 'left', label: 'Left (₹)' }],
+      fields: [{ key: 'category', label: 'Category', options: cats }, { key: 'limit', label: 'Monthly limit (₹)', type: 'number', min: 1 }] }
   ] };

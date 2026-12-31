@@ -4,13 +4,14 @@ Base `/api`. All except auth need a session cookie.
 - POST /auth/register, /auth/login, /auth/logout
 - GET /auth/me, /stats
 
-## books
-- GET /books?q=&filter=&page=&limit=
-- POST /books (admin only)
-- PUT /books/:id (admin only)
-- DELETE /books/:id (admin only)
+## transactions
+- GET /transactions?q=&filter=&page=&limit=
+- POST /transactions (logged in, scoped)
+- PUT /transactions/:id (logged in, scoped)
+- DELETE /transactions/:id (logged in, scoped)
 
-## loans
-- GET /loans?q=&filter=&page=&limit=
-- POST /loans (admin only)
-- POST /loans/:id/action (return book, admin)
+## budgets
+- GET /budgets?q=&filter=&page=&limit=
+- POST /budgets (logged in, scoped)
+- PUT /budgets/:id (logged in, scoped)
+- DELETE /budgets/:id (logged in, scoped)
