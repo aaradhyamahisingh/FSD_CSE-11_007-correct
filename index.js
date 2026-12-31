@@ -1,12 +1,18 @@
-export const requireLogin = (req, res, next) =>
-  req.session.user ? next() : res.status(401).json({ message: 'Please log in' });
+import mongoose from 'mongoose';
+import { resources } from '../project.js';
+const { Schema, model } = mongoose;
 
-// Express 5 sends errors thrown in async handlers here
-export function errorHandler(err, req, res, next) {
-  let status = err.status || 500, message = err.message;
-  if (err.name === 'ValidationError' || err.name === 'CastError') status = 400;
-  if (err.code === 11000) { status = 409; message = 'This record already exists'; }
-  if (status === 500) { console.error(err); message = 'Server error'; }
-  res.status(status).json({ message });
+export const User = model('User', new Schema({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true, match: [/^\S+@\S+\.\S+$/, 'Invalid email'] },
+  password: { type: String, required: true },
+  role: { type: String, enum: ['admin', 'user'], default: 'user' }
+}, { timestamps: true }));
+
+// One Mongoose model for every resource described in project.js
+export const models = {};
+for (const [name, r] of Object.entries(resources)) {
+  const schema = new Schema({ ...r.schema, owner: { type: Schema.Types.ObjectId, ref: 'User' } }, { timestamps: true });
+  for (const [fields, options] of r.indexes || []) schema.index(fields, options);
+  models[name] = model(r.model, schema);
 }
-export const fail = (status, message) => Object.assign(new Error(message), { status });
