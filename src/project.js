@@ -1,40 +1,33 @@
 import { fail } from './middleware/index.js';
+const states = ['Open', 'In progress', 'Resolved'];
+const myTickets = async (req, m) => (await m.tickets.find({ owner: req.session.user.id }, '_id')).map(t => t._id);
 export const resources = {
-  events: {
-    model: 'Event', scope: 'all', create: 'admin', update: 'admin', remove: 'admin',
-    input: ['title', 'venue', 'date', 'seats'], search: ['title', 'venue'],
-    schema: { title: { type: String, required: true }, venue: { type: String, required: true }, date: { type: Date, required: true },
-      seats: { type: Number, required: true, min: 1 }, booked: { type: Number, default: 0 } },
-    beforeUpdate: (doc, d) => { if (d.seats !== undefined && Number(d.seats) < doc.booked) throw fail(400, `${doc.booked} seats are already booked`); },
-    beforeRemove: (doc, m) => m.registrations.deleteMany({ event: doc._id })
+  tickets: {
+    model: 'Ticket', scope: 'ownUnlessAdmin', create: 'any', update: 'admin', remove: 'admin', filter: 'status',
+    input: ['title', 'category', 'priority', 'description'], adminInput: ['status', 'assignee'], search: ['title', 'category', 'assignee'],
+    schema: { title: { type: String, required: true }, category: { type: String, required: true }, priority: { type: String, enum: ['Low', 'Medium', 'High'], required: true },
+      description: { type: String, required: true }, status: { type: String, enum: states, default: 'Open' }, assignee: String },
+    beforeRemove: (doc, m) => m.replies.deleteMany({ ticket: doc._id })
   },
-  registrations: {
-    model: 'Registration', scope: 'ownUnlessAdmin', create: 'any', update: 'none', remove: 'any', populate: 'event',
-    input: ['event', 'attendee', 'phone'], search: ['attendee', 'phone'],
-    schema: { event: { type: 'ObjectId', ref: 'Event', required: true }, attendee: { type: String, required: true },
-      phone: { type: String, required: true, match: [/^\d{10}$/, 'Phone must be 10 digits'] } },
-    indexes: [[{ event: 1, owner: 1 }, { unique: true }]],
+  replies: {
+    model: 'Reply', create: 'any', update: 'none', remove: 'admin', populate: ['ticket', { path: 'owner', select: 'name' }],
+    scope: async (req, m, admin) => admin ? {} : { ticket: { $in: await myTickets(req, m) } },
+    input: ['ticket', 'message'], search: ['message'],
+    schema: { ticket: { type: 'ObjectId', ref: 'Ticket', required: true }, message: { type: String, required: true } },
     beforeCreate: async (d, req, m) => {
-      // Atomic seat check, so an event cannot be overbooked
-      const event = await m.events.findOneAndUpdate(
-        { _id: d.event, date: { $gte: new Date(new Date().toDateString()) }, $expr: { $lt: ['$booked', '$seats'] } }, { $inc: { booked: 1 } });
-      if (!event) throw fail(400, 'This event is full or over');
-      return () => m.events.updateOne({ _id: d.event }, { $inc: { booked: -1 } });
-    },
-    beforeRemove: (doc, m) => m.events.updateOne({ _id: doc.event }, { $inc: { booked: -1 } })
+      const own = req.session.user.role === 'admin' ? {} : { owner: req.session.user.id };
+      if (!await m.tickets.exists({ _id: d.ticket, ...own })) throw fail(403, 'You cannot reply to this ticket');
+    }
   }
 };
 export async function stats(user, m) {
-  const events = await m.events.find().sort({ date: 1 });
-  return { cards: [['Events', events.length], ['Seats booked', events.reduce((s, e) => s + e.booked, 0)],
-      ['Seats open', events.reduce((s, e) => s + e.seats - e.booked, 0)],
-      [user.role === 'admin' ? 'Registrations' : 'My registrations', await m.registrations.countDocuments(user.role === 'admin' ? {} : { owner: user.id })]],
-    chart: events.map(e => ({ name: e.title, value: e.booked })) };
+  const list = await m.tickets.find(user.role === 'admin' ? {} : { owner: user.id });
+  const count = s => list.filter(t => t.status === s).length;
+  return { cards: [['Total tickets', list.length], ...states.map(s => [s, count(s)])],
+    chart: list.length ? ['Low', 'Medium', 'High'].map(name => ({ name, value: list.filter(t => t.priority === name).length })) : [] };
 }
 export async function seed(m, admin, user) {
-  const soon = n => new Date(Date.now() + n * 86400000);
-  const [first] = await m.events.create([['Hackathon', 'Lab Block A', 10, 60], ['AI Workshop', 'Seminar Hall', 18, 40], ['Cultural Night', 'Auditorium', 30, 200]]
-    .map(([title, venue, days, seats]) => ({ title, venue, date: soon(days), seats, owner: admin._id })));
-  await m.registrations.create({ event: first._id, attendee: user.name, phone: '9000000000', owner: user._id });
-  await m.events.updateOne({ _id: first._id }, { booked: 1 });
+  const [t] = await m.tickets.create([['Wi-Fi not working', 'Hostel', 'High', 'Open'], ['Projector fault', 'Classroom', 'Medium', 'In progress'], ['ID card reprint', 'Office', 'Low', 'Resolved']]
+    .map(([title, category, priority, status]) => ({ title, category, priority, status, description: title + ' since Monday.', owner: user._id })));
+  await m.replies.create({ ticket: t._id, message: 'A technician will visit today.', owner: admin._id });
 }

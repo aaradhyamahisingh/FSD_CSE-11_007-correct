@@ -4,8 +4,8 @@ Every record also has `owner` (ref User), createdAt, updatedAt. Sessions are kep
 ## User
 name, email (unique), password (bcrypt hash), role
 
-## Event
-title, venue, date, seats, booked
+## Ticket
+title, category, priority, description, status, assignee
 
-## Registration
-event, attendee, phone
+## Reply
+ticket, message

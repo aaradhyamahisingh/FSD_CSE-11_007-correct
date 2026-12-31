@@ -1,4 +1,4 @@
-# Event Registration (MERN)
+# Complaint Helpdesk (MERN)
 React + Vite, Express, MongoDB, session login (no JWT).
 
 ## Run
